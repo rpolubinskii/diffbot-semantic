@@ -1,0 +1,74 @@
+[project]
+name = "diffbot-semantic"
+version = "0.1.0"
+description = "DiffBot semantic-map gRPC service (backend-agnostic; DualMap first backend)"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "grpcio>=1.62.0",
+    "protobuf>=4.25.0",
+    "tomli>=2.0.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+# DualMap backend runtime: heavy GPU stack. Requires Python 3.12 + a sourced ROS 2
+# (for rclpy/cv_bridge) + CUDA on the semantic host. Install with:
+#   uv sync --extra dualmap
+# and run with the DualMap repo (third_party/DualMap) on PYTHONPATH.
+dualmap = [
+    "numpy<2.0",
+    "torch",
+    "torchvision",
+    "open3d",
+    "open_clip_torch",
+    "ultralytics==8.3.103",
+    "supervision==0.25.1",
+    "scikit-learn",
+    "opencv-python",
+    "pillow",
+    "omegaconf",
+    "hydra-core",
+    "scipy",
+    "psutil",
+    "networkx",
+    "matplotlib",
+    "faiss-cpu",
+    "pympler",
+    "tabulate",
+    "imageio",
+    "natsort",
+    "kornia",
+    "plyfile",
+    "distinctipy",
+    "dill",
+    "rerun-sdk==0.22.1",
+    "tyro",
+    "h5py",
+    "clip",        # ultralytics CLIP fork; required by YOLO-World set_classes
+    "mobileclip",  # Apple MobileCLIP; reparameterize_model for MobileCLIP-S2
+]
+
+[project.scripts]
+diffbot-semantic = "diffbot_semantic.service:main"
+diffbot-semantic-find = "diffbot_semantic.client:find_main"
+diffbot-semantic-status = "diffbot_semantic.client:status_main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.uv.sources]
+clip = { git = "https://github.com/ultralytics/CLIP.git", rev = "16be45c7062240d445cce764f2afd9454a91ef7e" }
+mobileclip = { git = "https://github.com/apple/ml-mobileclip.git", rev = "aecfb5453d022e9deff12f81a150ea8f35194baa" }
+
+# mobileclip declares heavy benchmark deps (clip-benchmark, datasets) it does not
+# need for the reparameterize path DualMap uses, and clip-benchmark's openai `clip`
+# clashes with the ultralytics `clip` fork. DualMap only calls reparameterize_model
+# (pure torch), so treat mobileclip as dependency-free.
+[[tool.uv.dependency-metadata]]
+name = "mobileclip"
+version = "0.1.0"
+requires-dist = []
+
+[build-system]
+requires = ["uv_build>=0.11.0,<0.12.0"]
+build-backend = "uv_build"

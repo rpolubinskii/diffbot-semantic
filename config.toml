@@ -1,0 +1,29 @@
+[grpc]
+host = "0.0.0.0"
+port = 50053
+
+[backend]
+type = "dualmap"          # "fake" | "dualmap"
+default_top_k = 5
+# Normalized-confidence floor applied server-side when a query omits its own.
+# 0.45 calibrated on DiffBot data: real DualMap matches score >=0.55, so this
+# drops borderline false matches (e.g. plant->desk 0.40) as honest "no match".
+min_confidence = 0.45
+max_results = 20
+map_frame = "map"
+
+# Requires Python 3.12 + a sourced ROS 2 (rclpy) + CUDA. Enable once DualMap is
+# vendored and the robot->PC RGB-D + map-frame Odometry feed is live (see
+# diffbot-dev/dualmap-integration.md). dualmap_root is relative to this file;
+# ros_stream_config_path is resolved by DualMap relative to its repo root.
+[dualmap]
+dualmap_root = "third_party/DualMap"
+config_name = "runner_ros"
+ros_stream_config_path = "config/dualmap/diffbot_ros_stream.yaml"
+use_fastsam = false   # true = catch in-view objects off the YOLO class list (more recall, more noise/GPU)
+publish_viz = true  # true = publish RViz topics (/annotated_image with labels, /global_map/semantic clouds)
+use_rerun = true    # true = DualMap's native Rerun viewer (richest labeled 3D; needs a display on the host)
+preload_map_path = "maps/apartment_abstract.pkl"
+save_map_path = "maps/apartment_abstract.pkl"
+similarity_low = 0.3
+similarity_high = 0.62
