@@ -35,24 +35,24 @@ def test_describe_near_filters_radius_and_orders_by_distance():
     assert distances == sorted(distances)
 
 
-def test_provisional_hidden_by_default_and_tagged_when_requested():
+def test_provisional_returned_by_default_and_dropped_when_validated_only():
     backend = FakeBackend()
-    assert backend.find("plant", top_k=5, min_confidence=0.0) == []
-
-    [match] = backend.find("plant", top_k=5, min_confidence=0.0, include_provisional=True)
+    [match] = backend.find("plant", top_k=5, min_confidence=0.0)
     assert match.label == "potted_plant"
     assert match.metadata["state"] == "provisional"
     assert match.metadata["is_low_mobility"] == "False"
 
+    assert backend.find("plant", top_k=5, min_confidence=0.0, validated_only=True) == []
 
-def test_list_objects_provisional_flag():
-    promoted, total = FakeBackend().list_objects(limit=50)
-    assert total == 7
-    assert all(match.metadata["state"] == "promoted" for match in promoted)
 
-    everything, total_all = FakeBackend().list_objects(limit=50, include_provisional=True)
+def test_list_objects_validated_only_flag():
+    everything, total_all = FakeBackend().list_objects(limit=50)
     assert total_all == 9
     assert any(match.metadata["state"] == "provisional" for match in everything)
+
+    promoted, total = FakeBackend().list_objects(limit=50, validated_only=True)
+    assert total == 7
+    assert all(match.metadata["state"] == "promoted" for match in promoted)
 
 
 def test_status_reports_inventory():

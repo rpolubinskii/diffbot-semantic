@@ -48,11 +48,11 @@ class FakeBackend(SemanticBackend):
         self._map_frame = map_frame
         self._objects = _OBJECTS
 
-    def find(self, query: str, top_k: int, min_confidence: float, include_provisional: bool = False) -> list[MatchResult]:
+    def find(self, query: str, top_k: int, min_confidence: float, validated_only: bool = False) -> list[MatchResult]:
         query_tokens = _tokenize(query)
         scored: list[tuple[float, _FakeObject]] = []
         for obj in self._objects:
-            if obj.provisional and not include_provisional:
+            if obj.provisional and validated_only:
                 continue
             confidence = _score(query_tokens, obj.tokens)
             if confidence >= min_confidence and confidence > 0:
@@ -60,8 +60,8 @@ class FakeBackend(SemanticBackend):
         scored.sort(key=lambda item: item[0], reverse=True)
         return [self._match(obj, confidence) for confidence, obj in scored[:top_k]]
 
-    def list_objects(self, limit: int, include_provisional: bool = False) -> tuple[list[MatchResult], int]:
-        visible = [obj for obj in self._objects if include_provisional or not obj.provisional]
+    def list_objects(self, limit: int, validated_only: bool = False) -> tuple[list[MatchResult], int]:
+        visible = [obj for obj in self._objects if not validated_only or not obj.provisional]
         return [self._match(obj, 1.0) for obj in visible[:limit]], len(visible)
 
     def describe_near(self, x: float, y: float, radius: float, limit: int) -> list[MatchResult]:

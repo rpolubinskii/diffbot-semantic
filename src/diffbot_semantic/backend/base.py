@@ -47,17 +47,18 @@ class SemanticBackend(ABC):
         """Release resources and persist state. Default no-op."""
 
     @abstractmethod
-    def find(self, query: str, top_k: int, min_confidence: float, include_provisional: bool = False) -> list[MatchResult]:
+    def find(self, query: str, top_k: int, min_confidence: float, validated_only: bool = False) -> list[MatchResult]:
         """Return up to top_k matches with confidence >= min_confidence.
 
-        include_provisional also searches the backend's local/un-promoted map;
-        such matches are tagged metadata['state']='provisional' and are low-trust
-        (positions and labels may churn, and many are never promoted).
+        By default the backend's local/un-promoted map is searched too; such matches
+        are tagged metadata['state']='provisional' and are low-trust (positions and
+        labels may churn, and many are never promoted). Set validated_only to return
+        only validated (promoted) objects.
         """
 
     @abstractmethod
-    def list_objects(self, limit: int, include_provisional: bool = False) -> tuple[list[MatchResult], int]:
-        """Return (capped inventory, total tracked); include_provisional adds un-promoted objects."""
+    def list_objects(self, limit: int, validated_only: bool = False) -> tuple[list[MatchResult], int]:
+        """Return (capped inventory, total tracked); by default includes un-promoted objects (validated_only drops them)."""
 
     @abstractmethod
     def describe_near(self, x: float, y: float, radius: float, limit: int) -> list[MatchResult]:

@@ -124,14 +124,14 @@ class DualMapBackend(SemanticBackend):
 
     # -- queries -----------------------------------------------------------
 
-    def find(self, query: str, top_k: int, min_confidence: float, include_provisional: bool = False) -> list[MatchResult]:
+    def find(self, query: str, top_k: int, min_confidence: float, validated_only: bool = False) -> list[MatchResult]:
         if self._dualmap is None:
             return []
         feat = self._dualmap.convert_inquiry_to_feat(query)
         feat_np = feat.detach().cpu().numpy().astype(np.float32).reshape(-1)
 
         candidates = [(obj, False) for obj in self._snapshot()]
-        if include_provisional:
+        if not validated_only:
             candidates += [(obj, True) for obj in self._local_snapshot()]
 
         results: list[MatchResult] = []
@@ -144,11 +144,11 @@ class DualMapBackend(SemanticBackend):
         results.sort(key=lambda match: match.confidence, reverse=True)
         return results[:top_k]
 
-    def list_objects(self, limit: int, include_provisional: bool = False) -> tuple[list[MatchResult], int]:
+    def list_objects(self, limit: int, validated_only: bool = False) -> tuple[list[MatchResult], int]:
         promoted = self._snapshot()
         matches = [self._to_match(obj, confidence=1.0, raw=None) for obj in promoted]
         total = len(promoted)
-        if include_provisional:
+        if not validated_only:
             provisional = self._local_snapshot()
             matches += [self._to_match(obj, confidence=1.0, raw=None, provisional=True) for obj in provisional]
             total += len(provisional)

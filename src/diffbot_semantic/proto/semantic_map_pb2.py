@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x12semantic_map.proto\x12\x13\x64iffbot.semantic.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"+\n\x06Pose2D\x12\t\n\x01x\x18\x01 \x01(\x02\x12\t\n\x01y\x18\x02 \x01(\x02\x12\x0b\n\x03yaw\x18\x03 \x01(\x02\"\x86\x02\n\x05Match\x12\r\n\x05label\x18\x01 \x01(\t\x12\x12\n\nconfidence\x18\x02 \x01(\x02\x12-\n\x08position\x18\x03 \x01(\x0b\x32\x1b.diffbot.semantic.v1.Pose2D\x12-\n\tlast_seen\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x0f\n\x07\x62\x61\x63kend\x18\x05 \x01(\t\x12:\n\x08metadata\x18\x06 \x03(\x0b\x32(.diffbot.semantic.v1.Match.MetadataEntry\x1a/\n\rMetadataEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\r\n\x05value\x18\x02 \x01(\t:\x02\x38\x01\"`\n\x0b\x46indRequest\x12\r\n\x05query\x18\x01 \x01(\t\x12\r\n\x05top_k\x18\x02 \x01(\x05\x12\x16\n\x0emin_confidence\x18\x03 \x01(\x02\x12\x1b\n\x13include_provisional\x18\x04 \x01(\x08\";\n\x0c\x46indResponse\x12+\n\x07matches\x18\x01 \x03(\x0b\x32\x1a.diffbot.semantic.v1.Match\"@\n\x12ListObjectsRequest\x12\r\n\x05limit\x18\x01 \x01(\x05\x12\x1b\n\x13include_provisional\x18\x02 \x01(\x08\"Y\n\x13ListObjectsResponse\x12+\n\x07objects\x18\x01 \x03(\x0b\x32\x1a.diffbot.semantic.v1.Match\x12\x15\n\rtotal_tracked\x18\x02 \x01(\x05\"`\n\x13\x44\x65scribeNearRequest\x12*\n\x05point\x18\x01 \x01(\x0b\x32\x1b.diffbot.semantic.v1.Pose2D\x12\x0e\n\x06radius\x18\x02 \x01(\x02\x12\r\n\x05limit\x18\x03 \x01(\x05\"C\n\x14\x44\x65scribeNearResponse\x12+\n\x07objects\x18\x01 \x03(\x0b\x32\x1a.diffbot.semantic.v1.Match\"\x12\n\x10GetStatusRequest\"\xbc\x01\n\x11GetStatusResponse\x12\r\n\x05ready\x18\x01 \x01(\x08\x12\x0f\n\x07\x62\x61\x63kend\x18\x02 \x01(\t\x12\x11\n\tmap_frame\x18\x03 \x01(\t\x12\x18\n\x10\x66rames_processed\x18\x04 \x01(\x03\x12\x17\n\x0fobjects_tracked\x18\x05 \x01(\x05\x12\x19\n\x11last_update_age_s\x18\x06 \x01(\x02\x12\x16\n\x0epose_feed_live\x18\x07 \x01(\x08\x12\x0e\n\x06\x64\x65tail\x18\x08 \x01(\t2\xfd\x02\n\x0bSemanticMap\x12K\n\x04\x46ind\x12 .diffbot.semantic.v1.FindRequest\x1a!.diffbot.semantic.v1.FindResponse\x12`\n\x0bListObjects\x12\'.diffbot.semantic.v1.ListObjectsRequest\x1a(.diffbot.semantic.v1.ListObjectsResponse\x12\x63\n\x0c\x44\x65scribeNear\x12(.diffbot.semantic.v1.DescribeNearRequest\x1a).diffbot.semantic.v1.DescribeNearResponse\x12Z\n\tGetStatus\x12%.diffbot.semantic.v1.GetStatusRequest\x1a&.diffbot.semantic.v1.GetStatusResponseB\x1b\n\x17\x63om.diffbot.semantic.v1P\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x12semantic_map.proto\x12\x13\x64iffbot.semantic.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"+\n\x06Pose2D\x12\t\n\x01x\x18\x01 \x01(\x02\x12\t\n\x01y\x18\x02 \x01(\x02\x12\x0b\n\x03yaw\x18\x03 \x01(\x02\"\x86\x02\n\x05Match\x12\r\n\x05label\x18\x01 \x01(\t\x12\x12\n\nconfidence\x18\x02 \x01(\x02\x12-\n\x08position\x18\x03 \x01(\x0b\x32\x1b.diffbot.semantic.v1.Pose2D\x12-\n\tlast_seen\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x0f\n\x07\x62\x61\x63kend\x18\x05 \x01(\t\x12:\n\x08metadata\x18\x06 \x03(\x0b\x32(.diffbot.semantic.v1.Match.MetadataEntry\x1a/\n\rMetadataEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\r\n\x05value\x18\x02 \x01(\t:\x02\x38\x01\"[\n\x0b\x46indRequest\x12\r\n\x05query\x18\x01 \x01(\t\x12\r\n\x05top_k\x18\x02 \x01(\x05\x12\x16\n\x0emin_confidence\x18\x03 \x01(\x02\x12\x16\n\x0evalidated_only\x18\x04 \x01(\x08\";\n\x0c\x46indResponse\x12+\n\x07matches\x18\x01 \x03(\x0b\x32\x1a.diffbot.semantic.v1.Match\";\n\x12ListObjectsRequest\x12\r\n\x05limit\x18\x01 \x01(\x05\x12\x16\n\x0evalidated_only\x18\x02 \x01(\x08\"Y\n\x13ListObjectsResponse\x12+\n\x07objects\x18\x01 \x03(\x0b\x32\x1a.diffbot.semantic.v1.Match\x12\x15\n\rtotal_tracked\x18\x02 \x01(\x05\"`\n\x13\x44\x65scribeNearRequest\x12*\n\x05point\x18\x01 \x01(\x0b\x32\x1b.diffbot.semantic.v1.Pose2D\x12\x0e\n\x06radius\x18\x02 \x01(\x02\x12\r\n\x05limit\x18\x03 \x01(\x05\"C\n\x14\x44\x65scribeNearResponse\x12+\n\x07objects\x18\x01 \x03(\x0b\x32\x1a.diffbot.semantic.v1.Match\"\x12\n\x10GetStatusRequest\"\xbc\x01\n\x11GetStatusResponse\x12\r\n\x05ready\x18\x01 \x01(\x08\x12\x0f\n\x07\x62\x61\x63kend\x18\x02 \x01(\t\x12\x11\n\tmap_frame\x18\x03 \x01(\t\x12\x18\n\x10\x66rames_processed\x18\x04 \x01(\x03\x12\x17\n\x0fobjects_tracked\x18\x05 \x01(\x05\x12\x19\n\x11last_update_age_s\x18\x06 \x01(\x02\x12\x16\n\x0epose_feed_live\x18\x07 \x01(\x08\x12\x0e\n\x06\x64\x65tail\x18\x08 \x01(\t2\xfd\x02\n\x0bSemanticMap\x12K\n\x04\x46ind\x12 .diffbot.semantic.v1.FindRequest\x1a!.diffbot.semantic.v1.FindResponse\x12`\n\x0bListObjects\x12\'.diffbot.semantic.v1.ListObjectsRequest\x1a(.diffbot.semantic.v1.ListObjectsResponse\x12\x63\n\x0c\x44\x65scribeNear\x12(.diffbot.semantic.v1.DescribeNearRequest\x1a).diffbot.semantic.v1.DescribeNearResponse\x12Z\n\tGetStatus\x12%.diffbot.semantic.v1.GetStatusRequest\x1a&.diffbot.semantic.v1.GetStatusResponseB\x1b\n\x17\x63om.diffbot.semantic.v1P\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -42,21 +42,21 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_MATCH_METADATAENTRY']._serialized_start=337
   _globals['_MATCH_METADATAENTRY']._serialized_end=384
   _globals['_FINDREQUEST']._serialized_start=386
-  _globals['_FINDREQUEST']._serialized_end=482
-  _globals['_FINDRESPONSE']._serialized_start=484
-  _globals['_FINDRESPONSE']._serialized_end=543
-  _globals['_LISTOBJECTSREQUEST']._serialized_start=545
-  _globals['_LISTOBJECTSREQUEST']._serialized_end=609
-  _globals['_LISTOBJECTSRESPONSE']._serialized_start=611
-  _globals['_LISTOBJECTSRESPONSE']._serialized_end=700
-  _globals['_DESCRIBENEARREQUEST']._serialized_start=702
-  _globals['_DESCRIBENEARREQUEST']._serialized_end=798
-  _globals['_DESCRIBENEARRESPONSE']._serialized_start=800
-  _globals['_DESCRIBENEARRESPONSE']._serialized_end=867
-  _globals['_GETSTATUSREQUEST']._serialized_start=869
-  _globals['_GETSTATUSREQUEST']._serialized_end=887
-  _globals['_GETSTATUSRESPONSE']._serialized_start=890
-  _globals['_GETSTATUSRESPONSE']._serialized_end=1078
-  _globals['_SEMANTICMAP']._serialized_start=1081
-  _globals['_SEMANTICMAP']._serialized_end=1462
+  _globals['_FINDREQUEST']._serialized_end=477
+  _globals['_FINDRESPONSE']._serialized_start=479
+  _globals['_FINDRESPONSE']._serialized_end=538
+  _globals['_LISTOBJECTSREQUEST']._serialized_start=540
+  _globals['_LISTOBJECTSREQUEST']._serialized_end=599
+  _globals['_LISTOBJECTSRESPONSE']._serialized_start=601
+  _globals['_LISTOBJECTSRESPONSE']._serialized_end=690
+  _globals['_DESCRIBENEARREQUEST']._serialized_start=692
+  _globals['_DESCRIBENEARREQUEST']._serialized_end=788
+  _globals['_DESCRIBENEARRESPONSE']._serialized_start=790
+  _globals['_DESCRIBENEARRESPONSE']._serialized_end=857
+  _globals['_GETSTATUSREQUEST']._serialized_start=859
+  _globals['_GETSTATUSREQUEST']._serialized_end=877
+  _globals['_GETSTATUSRESPONSE']._serialized_start=880
+  _globals['_GETSTATUSRESPONSE']._serialized_end=1068
+  _globals['_SEMANTICMAP']._serialized_start=1071
+  _globals['_SEMANTICMAP']._serialized_end=1452
 # @@protoc_insertion_point(module_scope)

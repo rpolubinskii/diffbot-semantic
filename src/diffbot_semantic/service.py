@@ -46,12 +46,12 @@ class SemanticMapService:
     def find(self, request: pb.FindRequest, _context: grpc.ServicerContext) -> pb.FindResponse:
         top_k = min(request.top_k or self._config.default_top_k, self._config.max_results)
         min_confidence = request.min_confidence or self._config.min_confidence
-        matches = self._backend.find(request.query, top_k, min_confidence, request.include_provisional)
+        matches = self._backend.find(request.query, top_k, min_confidence, request.validated_only)
         return pb.FindResponse(matches=[_match_to_proto(match) for match in matches])
 
     def list_objects(self, request: pb.ListObjectsRequest, _context: grpc.ServicerContext) -> pb.ListObjectsResponse:
         limit = min(request.limit or self._config.max_results, self._config.max_results)
-        objects, total = self._backend.list_objects(limit, request.include_provisional)
+        objects, total = self._backend.list_objects(limit, request.validated_only)
         return pb.ListObjectsResponse(
             objects=[_match_to_proto(match) for match in objects],
             total_tracked=total,

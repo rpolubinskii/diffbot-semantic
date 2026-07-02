@@ -25,5 +25,5 @@ publish_viz = true  # true = publish RViz topics (/annotated_image with labels, 
 use_rerun = true    # true = DualMap's native Rerun viewer (richest labeled 3D; needs a display on the host)
 preload_map_path = "maps/apartment_abstract.pkl"
 save_map_path = "maps/apartment_abstract.pkl"
-similarity_low = 0.3
+similarity_low = 0.48
 similarity_high = 0.62
