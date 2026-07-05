@@ -48,17 +48,61 @@ dualmap = [
     "mobileclip",  # Apple MobileCLIP; reparameterize_model for MobileCLIP-S2
 ]
 
+# OneMap backend runtime: dense CLIP-grid stack. Same host requirements as dualmap
+# (Python 3.12 + sourced ROS 2 + CUDA). Mutually exclusive with the dualmap extra:
+# SED's open_clip fork ships under the same `open_clip_torch` dist name as the
+# vanilla package dualmap needs, so switching backends means re-syncing:
+#   uv sync --extra onemap
+onemap = [
+    "numpy<2.0",
+    "torch",
+    "torchvision",
+    "opencv-python",
+    "scipy",
+    "scikit-image",
+    "scikit-learn",
+    "matplotlib",
+    "rerun-sdk==0.22.1",
+    "transforms3d",
+    "sympy",
+    "fvcore",
+    "timm~=0.9",
+    "einops",              # imported by the SED fork but undeclared in its setup
+    "open_clip_torch",     # SED fork (dense encode_image); see [tool.uv.sources]
+    "detectron2",          # clip_dense image transforms; compiled against local torch
+    "planning-utils-cpp",  # OneMap's pybind11 reachability module (needs cmake + libeigen3-dev)
+    "gdown",               # SED clip.pth download script
+]
+
 [project.scripts]
 diffbot-semantic = "diffbot_semantic.service:main"
 diffbot-semantic-find = "diffbot_semantic.client:find_main"
 diffbot-semantic-status = "diffbot_semantic.client:status_main"
+diffbot-semantic-suggest = "diffbot_semantic.client:suggest_main"
 
 [dependency-groups]
 dev = ["pytest>=8.0"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+# dualmap and onemap cannot share a venv: SED's open_clip fork is also dist
+# `open_clip_torch`. uv resolves each extra in its own fork; syncing both errors.
+conflicts = [[{ extra = "dualmap" }, { extra = "onemap" }]]
+
+# detectron2's setup.py imports torch (compiles its ops against the local install).
+[tool.uv.extra-build-dependencies]
+detectron2 = ["torch", "setuptools"]
+
 [tool.uv.sources]
 clip = { git = "https://github.com/ultralytics/CLIP.git", rev = "16be45c7062240d445cce764f2afd9454a91ef7e" }
 mobileclip = { git = "https://github.com/apple/ml-mobileclip.git", rev = "aecfb5453d022e9deff12f81a150ea8f35194baa" }
+open_clip_torch = [
+    { git = "https://github.com/xb534/SED.git", subdirectory = "open_clip", rev = "db20d93c0ec8b0ce7fae267a10f826dfc7da15f5", extra = "onemap" },
+]
+detectron2 = { git = "https://github.com/facebookresearch/detectron2.git", rev = "02b5c4e295e990042a714712c21dc79b731e8833" }
+planning-utils-cpp = { path = "third_party/OneMap/planning_cpp" }
 
 # mobileclip declares heavy benchmark deps (clip-benchmark, datasets) it does not
 # need for the reparameterize path DualMap uses, and clip-benchmark's openai `clip`
@@ -68,6 +112,23 @@ mobileclip = { git = "https://github.com/apple/ml-mobileclip.git", rev = "aecfb5
 name = "mobileclip"
 version = "0.1.0"
 requires-dist = []
+
+# SED's open_clip fork pins protobuf==3.20.* (sentencepiece-era tokenizers). The
+# convnext path we use never touches protobuf, and the pin would clash with grpcio's
+# protobuf>=4.25 — redeclare its deps without it.
+[[tool.uv.dependency-metadata]]
+name = "open_clip_torch"
+version = "2.10.1"
+requires-dist = [
+    "torch>=1.9.0",
+    "torchvision",
+    "regex",
+    "ftfy",
+    "tqdm",
+    "huggingface_hub",
+    "sentencepiece",
+    "timm",
+]
 
 [build-system]
 requires = ["uv_build>=0.11.0,<0.12.0"]

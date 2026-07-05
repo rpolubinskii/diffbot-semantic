@@ -3,7 +3,7 @@ host = "0.0.0.0"
 port = 50053
 
 [backend]
-type = "dualmap"          # "fake" | "dualmap"
+type = "onemap"           # "fake" | "dualmap" | "onemap" — match the run script + synced extra
 default_top_k = 5
 # Normalized-confidence floor applied server-side when a query omits its own.
 # 0.45 calibrated on DiffBot data: real DualMap matches score >=0.55, so this
@@ -27,3 +27,24 @@ preload_map_path = "maps/apartment_abstract.pkl"
 save_map_path = "maps/apartment_abstract.pkl"
 similarity_low = 0.48
 similarity_high = 0.62
+
+# OneMap backend (dense CLIP grid + exploration). Requires `uv sync --extra onemap`
+# (mutually exclusive with the dualmap extra) + weights via
+# scripts/download_onemap_weights.sh. Launch with ./run_onemap.sh.
+[onemap]
+onemap_root = "third_party/OneMap"
+clip_checkpoint_path = "models/onemap/clip.pth"
+n_points = 300            # grid cells per side
+size_m = 30.0             # metres per side -> 0.1 m cells, robot start at center
+agent_radius = 0.18
+obstacle_min = -0.05      # obstacle height band relative to first camera pose (z ~0.13 m)
+obstacle_max = 1.5
+max_depth_m = 5.0         # discard depth beyond this (through-window phantoms, far-range noise)
+frontier_depth_m = 2.5
+similarity_low = 0.10     # calibrated 2026-07-04 on the eval bag: absent peaks <=0.10,
+similarity_high = 0.17    # present-object peaks 0.11..0.19 (median ~0.16)
+preload_map_path = "maps/apartment_onemap.pt"
+save_map_path = "maps/apartment_onemap.pt"
+autosave_interval_s = 300 # crash safety during live mapping; 0 = save only on shutdown
+topic_prefix = "/semantic"
+use_rerun = true

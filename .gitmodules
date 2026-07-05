@@ -1,3 +1,6 @@
 [submodule "third_party/DualMap"]
 	path = third_party/DualMap
 	url = https://github.com/Eku127/DualMap.git
+[submodule "third_party/OneMap"]
+	path = third_party/OneMap
+	url = https://github.com/KTH-RPL/OneMap

@@ -1,14 +1,14 @@
 # DualMap ROS-mode stream config for DiffBot — the consume side of the
-# diffbot-ros2 `diffbot_semantic_export` node (which produces /dualmap/*).
+# diffbot-ros2 `diffbot_semantic_export` node (which produces /semantic/*).
 # Values validated against the live robot (2026-06-27): aligned depth is 16UC1
 # (mm) and intrinsics come from /camera/camera/color/camera_info.
 dataset_name: 'diffbot'
 
 ros_topics:
-  rgb: "/dualmap/color/image_raw/compressed"
-  depth: "/dualmap/aligned_depth/image_raw/compressedDepth"
-  odom: "/dualmap/odom"
-  camera_info: "/dualmap/color/camera_info"
+  rgb: "/semantic/color/image_raw/compressed"
+  depth: "/semantic/aligned_depth/image_raw/compressedDepth"
+  odom: "/semantic/odom"
+  camera_info: "/semantic/color/camera_info"
 
 # uint16 millimetre depth -> metres
 depth_factor: 1000.0

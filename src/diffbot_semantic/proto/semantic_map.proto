@@ -15,6 +15,9 @@ service SemanticMap {
   rpc ListObjects(ListObjectsRequest) returns (ListObjectsResponse);     // capped inventory snapshot
   rpc DescribeNear(DescribeNearRequest) returns (DescribeNearResponse);  // what is around a point
   rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);           // map health / coverage
+  // Directed exploration: where to go next to find something not yet mapped.
+  // Optional capability — backends without an exploration model answer UNIMPLEMENTED.
+  rpc SuggestFrontier(SuggestFrontierRequest) returns (SuggestFrontierResponse);
 }
 
 message Pose2D {
@@ -61,6 +64,25 @@ message DescribeNearRequest {
 
 message DescribeNearResponse {
   repeated Match objects = 1;  // metadata.distance_m set, nearest first
+}
+
+message SuggestFrontierRequest {
+  string query = 1;            // optional; empty -> pure coverage exploration
+  int32 max_alternatives = 2;  // 0 -> server default cap
+}
+
+message FrontierSuggestion {
+  Pose2D pose = 1;                   // map-frame robot goal (yaw = approach bearing)
+  float score = 2;                   // normalized 0..1 within this response, best first
+  string kind = 3;                   // "frontier" | "poi"
+  string rationale = 4;              // human-readable why
+  map<string, string> metadata = 5;  // distance_m, raw_score, ...
+}
+
+message SuggestFrontierResponse {
+  repeated FrontierSuggestion suggestions = 1;  // empty when exploration_complete
+  bool exploration_complete = 2;
+  string detail = 3;
 }
 
 message GetStatusRequest {}

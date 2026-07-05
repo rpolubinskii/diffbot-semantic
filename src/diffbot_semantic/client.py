@@ -54,6 +54,42 @@ def status_main() -> None:
         print(status.detail)
 
 
+def suggest_main() -> None:
+    parser = config_arg_parser("Query diffbot-semantic SuggestFrontier.")
+    parser.add_argument("query", nargs="?", default="")
+    parser.add_argument("--max-alternatives", type=int, default=0)
+    args = parser.parse_args()
+    config = _load(args.config)
+
+    request = pb.SuggestFrontierRequest(query=args.query, max_alternatives=args.max_alternatives)
+    with grpc.insecure_channel(_target(config)) as channel:
+        method = channel.unary_unary(
+            "/diffbot.semantic.v1.SemanticMap/SuggestFrontier",
+            request_serializer=pb.SuggestFrontierRequest.SerializeToString,
+            response_deserializer=pb.SuggestFrontierResponse.FromString,
+        )
+        try:
+            response = method(request)
+        except grpc.RpcError as exc:
+            if exc.code() == grpc.StatusCode.UNIMPLEMENTED:
+                print(f"exploration unsupported: {exc.details()}", file=sys.stderr)
+                sys.exit(3)
+            raise
+
+    if response.exploration_complete:
+        print(f"exploration complete: {response.detail}")
+        return
+    if not response.suggestions:
+        print(f"no suggestions: {response.detail}")
+        return
+    for suggestion in response.suggestions:
+        print(
+            f"{suggestion.kind}\tscore={suggestion.score:.3f}\t"
+            f"({suggestion.pose.x:.2f}, {suggestion.pose.y:.2f}, yaw={suggestion.pose.yaw:.2f})\t"
+            f"{suggestion.rationale}\t{dict(suggestion.metadata)}"
+        )
+
+
 def _format_match(match: pb.Match) -> str:
     metadata = dict(match.metadata)
     return (

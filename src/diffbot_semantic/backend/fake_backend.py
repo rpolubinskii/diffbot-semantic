@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from datetime import datetime, timezone
 
-from diffbot_semantic.backend.base import BackendStatus, MatchResult, SemanticBackend
+from diffbot_semantic.backend.base import BackendStatus, FrontierSuggestion, MatchResult, SemanticBackend
 
 
 class _FakeObject:
@@ -91,6 +91,24 @@ class FakeBackend(SemanticBackend):
             pose_feed_live=True,
             detail="fake backend; static apartment fixture",
         )
+
+    def suggest_frontier(self, query: str, max_alternatives: int) -> tuple[list[FrontierSuggestion], bool, str]:
+        # Deterministic canned suggestions so the gRPC->MCP exploration path is
+        # testable with no GPU/ROS. The "hallway" frontier is stable; the poi moves
+        # with the query so callers can see the query is threaded through.
+        suggestions = [
+            FrontierSuggestion(
+                x=4.0, y=0.5, yaw=0.12, score=1.0, kind="frontier",
+                rationale=f"edge of explored space; scored against '{query}'" if query else "edge of explored space",
+                metadata={"distance_m": "4.03", "raw_score": "812.5"},
+            ),
+            FrontierSuggestion(
+                x=-2.0, y=3.0, yaw=2.16, score=0.6, kind="poi",
+                rationale="high-similarity region not yet checked",
+                metadata={"distance_m": "3.61", "raw_similarity": "0.21"},
+            ),
+        ]
+        return suggestions[: max(1, max_alternatives)], False, ""
 
     def _match(self, obj: _FakeObject, confidence: float) -> MatchResult:
         metadata = {"z": f"{obj.z:.3f}", "state": "provisional" if obj.provisional else "promoted"}

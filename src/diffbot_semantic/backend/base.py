@@ -20,6 +20,19 @@ class MatchResult:
 
 
 @dataclass
+class FrontierSuggestion:
+    """One 'go here next' candidate: a map-frame robot goal, not an object."""
+
+    x: float
+    y: float
+    yaw: float                 # approach bearing from the robot's last known pose
+    score: float               # normalized 0..1 within one response
+    kind: str                  # "frontier" (edge of explored space) | "poi" (unchecked high-similarity region)
+    rationale: str
+    metadata: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass
 class BackendStatus:
     ready: bool
     backend: str
@@ -67,3 +80,12 @@ class SemanticBackend(ABC):
     @abstractmethod
     def status(self) -> BackendStatus:
         """Report map health / coverage."""
+
+    def suggest_frontier(self, query: str, max_alternatives: int) -> tuple[list[FrontierSuggestion], bool, str]:
+        """Return (ranked suggestions, exploration_complete, detail) for directed exploration.
+
+        Optional capability: backends without an exploration model (e.g. dualmap)
+        keep this default, which the service maps to gRPC UNIMPLEMENTED. An empty
+        query means pure coverage exploration.
+        """
+        raise NotImplementedError(f"backend '{self.name}' does not support exploration")

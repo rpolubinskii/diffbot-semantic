@@ -58,7 +58,7 @@ class DualMapBackend(SemanticBackend):
 
         overrides = [
             f"ros_stream_config_path={self._dm.ros_stream_config_path}",
-            # The diffbot export feed (/dualmap/*) is compressed RGB-D.
+            # The diffbot export feed (/semantic/*) is compressed RGB-D.
             "use_compressed_topic=true",
             f"use_fastsam={'true' if self._dm.use_fastsam else 'false'}",
             f"use_rerun={'true' if self._dm.use_rerun else 'false'}",

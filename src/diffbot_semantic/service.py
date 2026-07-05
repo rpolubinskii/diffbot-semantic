@@ -10,7 +10,7 @@ from concurrent import futures
 import grpc
 from google.protobuf import timestamp_pb2
 
-from diffbot_semantic.backend.base import BackendStatus, MatchResult, SemanticBackend
+from diffbot_semantic.backend.base import BackendStatus, FrontierSuggestion, MatchResult, SemanticBackend
 from diffbot_semantic.backend.fake_backend import FakeBackend
 from diffbot_semantic.config import ConfigError, SemanticConfig, load_config
 from diffbot_semantic.proto import semantic_map_pb2 as pb
@@ -30,6 +30,12 @@ def build_backend(config: SemanticConfig) -> SemanticBackend:
         except ImportError as exc:
             raise ConfigError(f"dualmap backend selected but its dependencies are unavailable: {exc}") from exc
         return DualMapBackend(config)
+    if config.backend == "onemap":
+        try:
+            from diffbot_semantic.backend.onemap.backend import OneMapBackend
+        except ImportError as exc:
+            raise ConfigError(f"onemap backend selected but its dependencies are unavailable: {exc}") from exc
+        return OneMapBackend(config)
     raise ConfigError(f"Unsupported backend: {config.backend}")
 
 
@@ -66,10 +72,33 @@ class SemanticMapService:
     def get_status(self, _request: pb.GetStatusRequest, _context: grpc.ServicerContext) -> pb.GetStatusResponse:
         return _status_to_proto(self._backend.status())
 
+    def suggest_frontier(
+        self, request: pb.SuggestFrontierRequest, context: grpc.ServicerContext
+    ) -> pb.SuggestFrontierResponse:
+        max_alternatives = min(request.max_alternatives or self._config.default_top_k, self._config.max_results)
+        try:
+            suggestions, complete, detail = self._backend.suggest_frontier(request.query, max_alternatives)
+        except NotImplementedError as exc:
+            context.abort(grpc.StatusCode.UNIMPLEMENTED, str(exc))
+        return pb.SuggestFrontierResponse(
+            suggestions=[_suggestion_to_proto(suggestion) for suggestion in suggestions],
+            exploration_complete=complete,
+            detail=detail,
+        )
+
 
 def create_server(config: SemanticConfig) -> grpc.Server:
     backend = build_backend(config)
-    backend.start()
+    try:
+        backend.start()
+    except ModuleNotFoundError as exc:
+        # Deferred heavy imports resolve at start(); a missing module here almost
+        # always means the venv extra / run script does not match backend.type.
+        raise ConfigError(
+            f"backend '{config.backend}' failed to start: {exc}. "
+            f"Sync its extra (uv sync --extra {config.backend}) and launch via ./run_{config.backend}.sh "
+            f"so its repo is on PYTHONPATH."
+        ) from exc
     service = SemanticMapService(backend, config)
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=8))
     method_handlers = {
@@ -92,6 +121,11 @@ def create_server(config: SemanticConfig) -> grpc.Server:
             service.get_status,
             request_deserializer=pb.GetStatusRequest.FromString,
             response_serializer=pb.GetStatusResponse.SerializeToString,
+        ),
+        "SuggestFrontier": grpc.unary_unary_rpc_method_handler(
+            service.suggest_frontier,
+            request_deserializer=pb.SuggestFrontierRequest.FromString,
+            response_serializer=pb.SuggestFrontierResponse.SerializeToString,
         ),
     }
     server.add_generic_rpc_handlers(
@@ -138,7 +172,7 @@ def main() -> None:
         sys.exit(2)
     try:
         serve(config)
-    except RuntimeError as exc:
+    except (RuntimeError, ConfigError) as exc:
         LOGGER.error("Startup failed: %s", exc)
         sys.exit(1)
 
@@ -156,6 +190,16 @@ def _match_to_proto(match: MatchResult) -> pb.Match:
         timestamp.FromDatetime(match.last_seen)
         proto.last_seen.CopyFrom(timestamp)
     return proto
+
+
+def _suggestion_to_proto(suggestion: FrontierSuggestion) -> pb.FrontierSuggestion:
+    return pb.FrontierSuggestion(
+        pose=pb.Pose2D(x=suggestion.x, y=suggestion.y, yaw=suggestion.yaw),
+        score=suggestion.score,
+        kind=suggestion.kind,
+        rationale=suggestion.rationale,
+        metadata=suggestion.metadata,
+    )
 
 
 def _status_to_proto(status: BackendStatus) -> pb.GetStatusResponse:
